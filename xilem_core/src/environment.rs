@@ -153,15 +153,15 @@ pub trait Resource: AnyDebug {}
 /// We intend to address this limitation in the future.
 ///
 /// This is analogous to `Context.Provider` in React.
-pub fn provides<State, Action, Context, InitialContext, ChildView, Ctx>(
+pub fn provides<State, Action, Context, InitialContext, ChildView>(
     initial_context: InitialContext,
     child: ChildView,
 ) -> Provides<State, Action, Context, InitialContext, ChildView>
 where
     State: 'static,
     InitialContext: Fn(&mut State) -> Context,
-    ChildView: View<State, Action, Ctx>,
-    Ctx: ViewPathTracker,
+    // There's deliberately no `View` bound here: the return type doesn't name the context, so
+    // it couldn't be inferred for views which implement `View` for more than one context.
     Context: Resource,
 {
     Provides {
@@ -373,14 +373,14 @@ where
 /// We intend to address this limitation in the future.
 ///
 /// This is analogous to `Context.Consumer` in React.
-pub fn with_context<State, Action, Context, Child, ChildView, Ctx>(
+pub fn with_context<State, Action, Context, Child, ChildView>(
     child: Child,
 ) -> WithContext<State, Action, Context, Child, ChildView>
 where
     State: 'static,
     Child: Fn(&mut Context, &mut State) -> ChildView,
-    ChildView: View<State, Action, Ctx>,
-    Ctx: ViewPathTracker,
+    // There's deliberately no `View` bound here: the return type doesn't name the context, so
+    // it couldn't be inferred for views which implement `View` for more than one context.
     Context: Resource,
 {
     WithContext {

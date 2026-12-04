@@ -189,14 +189,12 @@ impl<InitView, State, Action> Debug for Frozen<InitView, State, Action> {
 ///     frozen(|| button("doesn't access any external state", |count| { count += 1; })),
 /// }
 /// ```
-pub fn frozen<State, Action, Context, V, InitView>(
-    init_view: InitView,
-) -> Frozen<InitView, State, Action>
+pub fn frozen<State, Action, V, InitView>(init_view: InitView) -> Frozen<InitView, State, Action>
 where
     State: 'static,
     Action: 'static,
-    Context: ViewPathTracker,
-    V: View<State, Action, Context>,
+    // There's deliberately no `View` bound here: the return type doesn't name the context, so
+    // it couldn't be inferred for views which implement `View` for more than one context.
     InitView: Fn() -> V,
 {
     const {
